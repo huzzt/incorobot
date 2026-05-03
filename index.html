@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INCORBOT ANALISTIC — AI-Powered Solana Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --navy: #040d1f;
+    --navy2: #071428;
+    --blue-deep: #0a2550;
+    --blue-mid: #1249a4;
+    --blue: #1e6cff;
+    --blue-light: #3d8bff;
+    --blue-glow: #60a5fa;
+    --cyan: #00d4ff;
+    --white: #ffffff;
+    --white85: rgba(255,255,255,0.85);
+    --white60: rgba(255,255,255,0.6);
+    --white30: rgba(255,255,255,0.3);
+    --white10: rgba(255,255,255,0.1);
+    --white05: rgba(255,255,255,0.05);
+    --sol-purple: #9945FF;
+    --sol-green: #14F195;
+    --card-bg: rgba(255,255,255,0.03);
+    --card-border: rgba(255,255,255,0.08);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  h1, h2, h3, h4, nav, .logo-text, .btn, .stat-num, .tag {
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* CANVAS BACKGROUND */
+  #bg-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5%;
+    height: 72px;
+    background: rgba(4, 13, 31, 0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--white10);
+    transition: background 0.3s;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .logo-text {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.5px;
+  }
+
+  .logo-text span {
+    color: var(--blue);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--white60);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--white); }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-ghost {
+    background: var(--white05);
+    color: var(--white85);
+    border: 1px solid var(--white10);
+  }
+
+  .btn-ghost:hover {
+    background: var(--white10);
+    border-color: var(--white30);
+  }
+
+  .btn-primary {
+    background: var(--blue);
+    color: var(--white);
+    border: 1px solid transparent;
+  }
+
+  .btn-primary:hover {
+    background: var(--blue-light);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 30px rgba(30, 108, 255, 0.4);
+  }
+
+  .btn-wallet {
+    background: linear-gradient(135deg, var(--sol-purple), var(--blue));
+    color: var(--white);
+    border: 1px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-wallet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--sol-green), var(--cyan));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .btn-wallet:hover::before { opacity: 1; }
+  .btn-wallet span { position: relative; z-index: 1; }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 100px 5% 60px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(30, 108, 255, 0.12);
+    border: 1px solid rgba(30, 108, 255, 0.3);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--blue-glow);
+    font-weight: 500;
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--sol-green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero h1 {
+    font-size: clamp(48px, 7vw, 88px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .hero h1 .gradient-text {
+    background: linear-gradient(135deg, var(--blue-light) 0%, var(--cyan) 50%, var(--sol-green) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    font-size: clamp(16px, 2vw, 20px);
+    color: var(--white60);
+    max-width: 580px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 64px;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .hero-cta .btn { padding: 14px 28px; font-size: 15px; }
+
+  .hero-stats {
+    display: flex;
+    gap: 48px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--white);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--white60);
+    margin-top: 2px;
+  }
+
+  .stat-divider {
+    width: 1px;
+    background: var(--white10);
+    align-self: stretch;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* DASHBOARD MOCKUP */
+  .dashboard-wrap {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 5% 100px;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.5s ease both;
+  }
+
+  .dashboard-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(30,108,255,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .dashboard-frame {
+    background: rgba(7, 20, 40, 0.9);
+    border: 1px solid rgba(30, 108, 255, 0.2);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+  }
+
+  .dashboard-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .db-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .db-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .dot-red { background: #ff5f57; }
+  .dot-yellow { background: #febc2e; }
+  .dot-green { background: #28c840; }
+
+  .db-title {
+    font-size: 12px;
+    color: var(--white60);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .db-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--sol-green);
+  }
+
+  .db-status-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--sol-green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  .dashboard-body {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .db-metric {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .db-metric-label {
+    font-size: 11px;
+    color: var(--white60);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+
+  .db-metric-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .db-metric-change {
+    font-size: 11px;
+    margin-top: 4px;
+  }
+
+  .up { color: var(--sol-green); }
+  .down { color: #ff6b6b; }
+
+  .dashboard-chart {
+    grid-column: 1 / -1;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px;
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chart-label {
+    font-size: 11px;
+    color: var(--white60);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 12px;
+  }
+
+  .chart-svg {
+    width: 100%;
+    height: 110px;
+  }
+
+  /* SECTION LAYOUT */
+  .section-pad {
+    padding: 100px 5%;
+  }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--blue-light);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--blue);
+    border-radius: 2px;
+  }
+
+  .section-title {
+    font-size: clamp(34px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    margin-bottom: 20px;
+  }
+
+  .section-desc {
+    font-size: 17px;
+    color: var(--white60);
+    line-height: 1.7;
+    max-width: 520px;
+  }
+
+  .center { text-align: center; }
+  .center .section-label { justify-content: center; }
+  .center .section-desc { margin: 0 auto; }
+
+  /* HOW IT WORKS */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+    margin-top: 60px;
+  }
+
+  .step-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .step-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .step-card:hover {
+    border-color: rgba(30, 108, 255, 0.3);
+    transform: translateY(-4px);
+  }
+
+  .step-card:hover::before { opacity: 1; }
+
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: rgba(30, 108, 255, 0.15);
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+
+  .step-icon {
+    width: 44px;
+    height: 44px;
+    background: rgba(30, 108, 255, 0.12);
+    border: 1px solid rgba(30, 108, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    font-size: 22px;
+  }
+
+  .step-card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--white);
+  }
+
+  .step-card p {
+    font-size: 14px;
+    color: var(--white60);
+    line-height: 1.7;
+  }
+
+  /* FEATURES */
+  .features-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    margin-top: 80px;
+  }
+
+  .features-layout.reverse { direction: rtl; }
+  .features-layout.reverse > * { direction: ltr; }
+
+  .features-visual {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .features-visual::after {
+    content: '';
+    position: absolute;
+    bottom: -60px;
+    right: -60px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(30,108,255,0.12) 0%, transparent 70%);
+  }
+
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .feature-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .feature-icon-wrap {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .fi-blue { background: rgba(30, 108, 255, 0.12); }
+  .fi-purple { background: rgba(153, 69, 255, 0.12); }
+  .fi-green { background: rgba(20, 241, 149, 0.1); }
+  .fi-cyan { background: rgba(0, 212, 255, 0.1); }
+
+  .feature-item h4 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--white);
+  }
+
+  .feature-item p {
+    font-size: 14px;
+    color: var(--white60);
+    line-height: 1.7;
+  }
+
+  /* SOLANA SECTION */
+  .solana-section {
+    background: linear-gradient(135deg, rgba(10, 37, 80, 0.5), rgba(7, 20, 40, 0.8));
+    border-top: 1px solid var(--card-border);
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .solana-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .solana-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.2px;
+  }
+
+  .badge-sol {
+    background: rgba(153, 69, 255, 0.15);
+    border: 1px solid rgba(153, 69, 255, 0.3);
+    color: #b77bff;
+  }
+
+  .badge-defi {
+    background: rgba(20, 241, 149, 0.1);
+    border: 1px solid rgba(20, 241, 149, 0.25);
+    color: var(--sol-green);
+  }
+
+  .badge-nft {
+    background: rgba(0, 212, 255, 0.1);
+    border: 1px solid rgba(0, 212, 255, 0.25);
+    color: var(--cyan);
+  }
+
+  .badge-ai {
+    background: rgba(30, 108, 255, 0.12);
+    border: 1px solid rgba(30, 108, 255, 0.3);
+    color: var(--blue-light);
+  }
+
+  /* WALLET CONNECT */
+  .wallet-section {
+    padding: 80px 5%;
+  }
+
+  .wallet-card {
+    max-width: 600px;
+    margin: 40px auto 0;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .wallet-card::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(153,69,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .wallet-icon-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .wallet-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: pointer;
+  }
+
+  .wallet-icon:hover {
+    transform: translateY(-3px);
+    border-color: rgba(30, 108, 255, 0.4);
+  }
+
+  .wallet-card h3 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .wallet-card p {
+    color: var(--white60);
+    font-size: 15px;
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .wallet-btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .wallet-status {
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--white60);
+    display: none;
+  }
+
+  .wallet-status.show {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    color: var(--sol-green);
+  }
+
+  /* TESTIMONIALS / TICKER */
+  .ticker-section {
+    padding: 40px 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ticker-track {
+    display: flex;
+    gap: 20px;
+    animation: ticker 30s linear infinite;
+    width: max-content;
+  }
+
+  .ticker-track:hover { animation-play-state: paused; }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .ticker-item {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    min-width: 280px;
+    flex-shrink: 0;
+  }
+
+  .ticker-stars {
+    color: #fbbf24;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+
+  .ticker-text {
+    font-size: 14px;
+    color: var(--white85);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .ticker-author {
+    font-size: 13px;
+    color: var(--white60);
+    font-weight: 500;
+  }
+
+  /* SOCIAL MEDIA */
+  .social-section {
+    padding: 60px 5%;
+    text-align: center;
+  }
+
+  .social-grid {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+  }
+
+  .social-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 22px;
+    border-radius: 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    text-decoration: none;
+    color: var(--white85);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .social-link:hover {
+    transform: translateY(-3px);
+    border-color: rgba(30, 108, 255, 0.4);
+    background: rgba(30, 108, 255, 0.08);
+  }
+
+  .social-link svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--card-border);
+    padding: 60px 5% 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    margin-bottom: 48px;
+  }
+
+  .footer-brand p {
+    font-size: 14px;
+    color: var(--white60);
+    line-height: 1.7;
+    margin-top: 16px;
+    max-width: 280px;
+  }
+
+  .footer-col h5 {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--white60);
+    margin-bottom: 16px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-col ul a {
+    color: var(--white60);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+
+  .footer-col ul a:hover { color: var(--white); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 24px;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .footer-copy {
+    font-size: 13px;
+    color: var(--white60);
+  }
+
+  .footer-social {
+    display: flex;
+    gap: 12px;
+  }
+
+  .footer-social a {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white60);
+    text-decoration: none;
+    transition: all 0.2s;
+    font-size: 16px;
+  }
+
+  .footer-social a:hover {
+    color: var(--white);
+    border-color: var(--white30);
+    background: var(--white10);
+  }
+
+  /* DIVIDER */
+  .section-divider {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    border-radius: 3px;
+    margin: 16px 0 0;
+  }
+
+  .center .section-divider { margin: 16px auto 0; }
+
+  /* SOLANA ANIMATION */
+  .sol-orbit {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sol-center {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--sol-purple), var(--blue));
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 0 40px rgba(153, 69, 255, 0.4);
+  }
+
+  .orbit-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px dashed rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .orbit-ring-1 {
+    width: 160px;
+    height: 160px;
+    animation: spin 8s linear infinite;
+  }
+
+  .orbit-ring-2 {
+    width: 240px;
+    height: 240px;
+    animation: spin 14s linear infinite reverse;
+  }
+
+  .orbit-ring-3 {
+    width: 300px;
+    height: 300px;
+    animation: spin 20s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .orbit-dot {
+    position: absolute;
+    top: -6px;
+    left: calc(50% - 6px);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .features-layout, .solana-grid { grid-template-columns: 1fr; }
+    .features-layout.reverse { direction: ltr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .dashboard-body { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .footer-top { grid-template-columns: 1fr; }
+    .footer-bottom { flex-direction: column; gap: 16px; }
+    .hero-stats { gap: 24px; }
+    .stat-divider { display: none; }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <svg class="logo-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="36" height="36" rx="9" fill="#071428"/>
+      <path d="M10 14C10 12.9 10.9 12 12 12H17C18.1 12 19 12.9 19 14V14C19 15.1 18.1 16 17 16H12C10.9 16 10 15.1 10 14V14Z" fill="#1e6cff"/>
+      <path d="M13 18C13 16.9 13.9 16 15 16H24C25.1 16 26 16.9 26 18V18C26 19.1 25.1 20 24 20H15C13.9 20 13 19.1 13 18V18Z" fill="#60a5fa"/>
+      <path d="M10 22C10 20.9 10.9 20 12 20H20C21.1 20 22 20.9 22 22V22C22 23.1 21.1 24 20 24H12C10.9 24 10 23.1 10 22V22Z" fill="#1e6cff" opacity="0.7"/>
+    </svg>
+    <span class="logo-text">INCORBOT <span>ANALISTIC</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#solana">Solana</a></li>
+    <li><a href="#connect">Connect</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="#" class="btn btn-ghost">Sign In</a>
+    <button class="btn btn-wallet" id="nav-wallet-btn" onclick="connectWallet()">
+      <span>🔗 Connect Wallet</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    Built on Solana · Real-Time Analytics
+  </div>
+  <h1>
+    Decode the<br>
+    <span class="gradient-text">Solana Ecosystem</span><br>
+    with AI Precision
+  </h1>
+  <p>INCORBOT ANALISTIC delivers institutional-grade blockchain intelligence for DeFi traders, NFT collectors, and protocol builders — all powered by AI on Solana.</p>
+  <div class="hero-cta">
+    <button class="btn btn-primary" onclick="connectWallet()">🚀 Launch App</button>
+    <a href="#how-it-works" class="btn btn-ghost">How It Works</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num" data-count="2.4">0</span>
+      <span class="stat-label">Billion TXs Analyzed</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-num" data-count="98">0</span>
+      <span class="stat-label">% Accuracy Rate</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-num" data-count="47">0</span>
+      <span class="stat-label">K+ Active Users</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-num" data-count="15">0</span>
+      <span class="stat-label">ms Latency</span>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD MOCKUP -->
+<div class="dashboard-wrap">
+  <div class="dashboard-glow"></div>
+  <div class="dashboard-frame">
+    <div class="dashboard-topbar">
+      <div class="db-dots">
+        <span class="dot-red"></span>
+        <span class="dot-yellow"></span>
+        <span class="dot-green"></span>
+      </div>
+      <span class="db-title">INCORBOT ANALISTIC · Live Dashboard</span>
+      <div class="db-status"><div class="db-status-dot"></div> Mainnet Live</div>
+    </div>
+    <div class="dashboard-body">
+      <div class="db-metric">
+        <div class="db-metric-label">SOL Price</div>
+        <div class="db-metric-value">$183.42</div>
+        <div class="db-metric-change up">▲ +4.71%</div>
+      </div>
+      <div class="db-metric">
+        <div class="db-metric-label">24h Volume</div>
+        <div class="db-metric-value">$2.8B</div>
+        <div class="db-metric-change up">▲ +12.3%</div>
+      </div>
+      <div class="db-metric">
+        <div class="db-metric-label">Active Wallets</div>
+        <div class="db-metric-value">1.24M</div>
+        <div class="db-metric-change up">▲ +8.1%</div>
+      </div>
+      <div class="db-metric">
+        <div class="db-metric-label">TPS Average</div>
+        <div class="db-metric-value">3,842</div>
+        <div class="db-metric-change down">▼ -1.2%</div>
+      </div>
+      <div class="dashboard-chart">
+        <div class="chart-label">SOL/USDC — 7 Day Performance</div>
+        <svg class="chart-svg" viewBox="0 0 900 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e6cff" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#1e6cff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,70 L80,65 L160,72 L240,58 L320,45 L400,50 L480,38 L560,30 L640,25 L720,20 L800,15 L900,10 L900,100 L0,100 Z" fill="url(#chartGrad)"/>
+          <path d="M0,70 L80,65 L160,72 L240,58 L320,45 L400,50 L480,38 L560,30 L640,25 L720,20 L800,15 L900,10" fill="none" stroke="#1e6cff" stroke-width="2"/>
+          <circle cx="900" cy="10" r="4" fill="#60a5fa"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section-pad" id="how-it-works">
+  <div class="center reveal">
+    <div class="section-label">How It Works</div>
+    <div class="section-divider"></div>
+    <h2 class="section-title" style="margin-top:20px">Powerful analytics,<br>simple as connecting</h2>
+    <p class="section-desc">Four steps to unlock the full intelligence of the Solana blockchain — no coding required.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <div class="step-num">01</div>
+      <div class="step-icon">🔗</div>
+      <h3>Connect Your Wallet</h3>
+      <p>Plug in Phantom, Solflare, Backpack, or any Solana-compatible wallet. Your data stays yours — we read only.</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">02</div>
+      <div class="step-icon">🤖</div>
+      <h3>AI Scans the Chain</h3>
+      <p>Our INCORBOT AI engine processes millions of transactions per second, indexing patterns invisible to the naked eye.</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">03</div>
+      <div class="step-icon">📊</div>
+      <h3>Receive Intelligence</h3>
+      <p>Get wallet profiling, whale tracking, token flow analysis, and risk scores delivered in real-time to your dashboard.</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">04</div>
+      <div class="step-icon">⚡</div>
+      <h3>Act with Confidence</h3>
+      <p>Set custom alerts, export reports, and make data-driven decisions before the market moves. Alpha before it's obvious.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section-pad" id="features" style="background: rgba(7,20,40,0.4); border-top: 1px solid var(--card-border);">
+  <div class="features-layout">
+    <div class="feature-list reveal">
+      <div>
+        <div class="section-label">Core Features</div>
+        <div class="section-divider"></div>
+        <h2 class="section-title" style="margin-top:20px">Everything you need<br>to read the chain</h2>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon-wrap fi-blue">🐋</div>
+        <div>
+          <h4>Whale Wallet Tracking</h4>
+          <p>Monitor the top 1,000 wallets on Solana. Get notified the moment a whale moves significant capital, shifts positions, or enters a new protocol.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon-wrap fi-purple">🔮</div>
+        <div>
+          <h4>AI Predictive Signals</h4>
+          <p>Machine learning models trained on 3+ years of Solana data surface early indicators of price movement, liquidity shifts, and protocol adoption.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon-wrap fi-green">🌿</div>
+        <div>
+          <h4>DeFi Protocol Scanner</h4>
+          <p>TVL flows, liquidity migration, yield anomalies — track every protocol from Raydium to Jupiter with live heatmaps and trend analysis.</p>
+        </div>
+      </div>
+    </div>
+    <div class="features-visual reveal">
+      <div style="padding:8px 0;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+          <span style="font-size:13px; color:var(--white60); font-family:'Syne',sans-serif; font-weight:600; text-transform:uppercase; letter-spacing:1px;">Whale Activity — Live</span>
+          <span style="font-size:11px; color:var(--sol-green);">● Streaming</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="background:var(--white05); border:1px solid var(--card-border); border-radius:10px; padding:14px 16px; display:flex; align-items:center; gap:12px;">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(153,69,255,0.2); display:flex; align-items:center; justify-content:center; font-size:16px;">🐋</div>
+            <div style="flex:1;">
+              <div style="font-size:13px; font-weight:600; margin-bottom:2px;">7GxE...k3Rw</div>
+              <div style="font-size:11px; color:var(--white60);">Bought 480,000 BONK</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:13px; color:var(--sol-green); font-weight:600;">+$24.8K</div>
+              <div style="font-size:11px; color:var(--white60);">12s ago</div>
+            </div>
+          </div>
+          <div style="background:var(--white05); border:1px solid var(--card-border); border-radius:10px; padding:14px 16px; display:flex; align-items:center; gap:12px;">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(30,108,255,0.2); display:flex; align-items:center; justify-content:center; font-size:16px;">💎</div>
+            <div style="flex:1;">
+              <div style="font-size:13px; font-weight:600; margin-bottom:2px;">4mPQ...9cYv</div>
+              <div style="font-size:11px; color:var(--white60);">LP Added Raydium SOL/USDC</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:13px; color:var(--sol-green); font-weight:600;">+$140K</div>
+              <div style="font-size:11px; color:var(--white60);">45s ago</div>
+            </div>
+          </div>
+          <div style="background:var(--white05); border:1px solid var(--card-border); border-radius:10px; padding:14px 16px; display:flex; align-items:center; gap:12px;">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(255,107,107,0.15); display:flex; align-items:center; justify-content:center; font-size:16px;">⚠️</div>
+            <div style="flex:1;">
+              <div style="font-size:13px; font-weight:600; margin-bottom:2px;">9pRK...m7Lx</div>
+              <div style="font-size:11px; color:var(--white60);">Large sell — JUP token</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:13px; color:#ff6b6b; font-weight:600;">-$89K</div>
+              <div style="font-size:11px; color:var(--white60);">2m ago</div>
+            </div>
+          </div>
+          <div style="background:var(--white05); border:1px solid var(--card-border); border-radius:10px; padding:14px 16px; display:flex; align-items:center; gap:12px;">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(0,212,255,0.12); display:flex; align-items:center; justify-content:center; font-size:16px;">🔄</div>
+            <div style="flex:1;">
+              <div style="font-size:13px; font-weight:600; margin-bottom:2px;">2nWA...p0Bm</div>
+              <div style="font-size:11px; color:var(--white60);">Swap WIF → SOL via Jupiter</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:13px; color:var(--cyan); font-weight:600;">$31.2K</div>
+              <div style="font-size:11px; color:var(--white60);">3m ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features-layout reverse" style="margin-top:100px;">
+    <div class="features-visual reveal">
+      <div style="text-align:center; padding:20px 0;">
+        <div style="font-size:13px; color:var(--white60); font-family:'Syne',sans-serif; font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-bottom:24px;">Risk Score Engine</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:left;">
+          <div style="background:var(--white05); border:1px solid rgba(20,241,149,0.2); border-radius:10px; padding:14px;">
+            <div style="font-size:11px; color:var(--white60); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px;">Overall Score</div>
+            <div style="font-size:28px; font-weight:800; color:var(--sol-green); font-family:'Syne',sans-serif;">92</div>
+            <div style="font-size:11px; color:var(--sol-green);">LOW RISK</div>
+          </div>
+          <div style="background:var(--white05); border:1px solid var(--card-border); border-radius:10px; padding:14px;">
+            <div style="font-size:11px; color:var(--white60); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px;">Anomaly Index</div>
+            <div style="font-size:28px; font-weight:800; color:var(--white); font-family:'Syne',sans-serif;">0.04</div>
+            <div style="font-size:11px; color:var(--white60);">NORMAL</div>
+          </div>
+          <div style="background:var(--white05); border:1px solid var(--card-border); border-radius:10px; padding:14px;">
+            <div style="font-size:11px; color:var(--white60); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px;">Protocol Exposure</div>
+            <div style="font-size:28px; font-weight:800; color:var(--blue-glow); font-family:'Syne',sans-serif;">6</div>
+            <div style="font-size:11px; color:var(--white60);">PROTOCOLS</div>
+          </div>
+          <div style="background:var(--white05); border:1px solid rgba(251,191,36,0.2); border-radius:10px; padding:14px;">
+            <div style="font-size:11px; color:var(--white60); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px;">Concentration</div>
+            <div style="font-size:28px; font-weight:800; color:#fbbf24; font-family:'Syne',sans-serif;">38%</div>
+            <div style="font-size:11px; color:#fbbf24;">MEDIUM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="feature-list reveal">
+      <div>
+        <div class="section-label">Smart Risk Layer</div>
+        <div class="section-divider"></div>
+        <h2 class="section-title" style="margin-top:20px">Know your risk<br>before it knows you</h2>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon-wrap fi-cyan">🛡️</div>
+        <div>
+          <h4>Portfolio Risk Scoring</h4>
+          <p>Get a composite risk score across your holdings, LP positions, and staking exposure — recalculated every 10 seconds.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon-wrap fi-blue">🔔</div>
+        <div>
+          <h4>Smart Alert Engine</h4>
+          <p>Set custom triggers: wallet thresholds, token spikes, rugpull pattern detection. Alerts arrive via Telegram, Discord, or email.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon-wrap fi-purple">📈</div>
+        <div>
+          <h4>NFT Floor Intelligence</h4>
+          <p>Track Solana NFT collections with floor trend analysis, rare trait pricing, and liquidity depth scoring across Magic Eden and Tensor.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLANA SECTION -->
+<section class="section-pad solana-section" id="solana">
+  <div class="solana-grid">
+    <div class="reveal">
+      <div class="section-label">Built on Solana</div>
+      <div class="section-divider"></div>
+      <h2 class="section-title" style="margin-top:20px">The fastest<br>chain deserves<br>the fastest analytics</h2>
+      <p class="section-desc">INCORBOT ANALISTIC is architected natively for Solana — not a cross-chain afterthought. We index every program, every account change, every CPI call.</p>
+      <div class="solana-badges">
+        <div class="badge badge-sol">◎ Solana Mainnet</div>
+        <div class="badge badge-defi">⚡ DeFi Protocols</div>
+        <div class="badge badge-nft">🎨 NFT Markets</div>
+        <div class="badge badge-ai">🤖 AI Powered</div>
+        <div class="badge badge-sol">🔐 Non-Custodial</div>
+        <div class="badge badge-defi">📡 Real-Time RPC</div>
+      </div>
+    </div>
+    <div class="sol-orbit reveal">
+      <div class="orbit-ring orbit-ring-3" style="border-color:rgba(30,108,255,0.08);">
+        <div class="orbit-dot" style="background:rgba(30,108,255,0.3); border:1px solid rgba(30,108,255,0.5);">🏦</div>
+      </div>
+      <div class="orbit-ring orbit-ring-2" style="border-color:rgba(153,69,255,0.12);">
+        <div class="orbit-dot" style="background:rgba(153,69,255,0.3); border:1px solid rgba(153,69,255,0.5); top:-8px; left:calc(50% - 8px); width:16px; height:16px; font-size:12px;">🎨</div>
+      </div>
+      <div class="orbit-ring orbit-ring-1" style="border-color:rgba(20,241,149,0.15);">
+        <div class="orbit-dot" style="background:rgba(20,241,149,0.2); border:1px solid rgba(20,241,149,0.4); top:-7px; left:calc(50% - 7px); width:14px; height:14px; font-size:11px;">💰</div>
+      </div>
+      <div class="sol-center">◎</div>
+    </div>
+  </div>
+</section>
+
+<!-- WALLET CONNECT -->
+<section class="wallet-section" id="connect">
+  <div class="center reveal">
+    <div class="section-label">Connect Wallet</div>
+    <div class="section-divider"></div>
+    <h2 class="section-title" style="margin-top:20px">Your wallet, your data</h2>
+    <p class="section-desc">Connect any Solana wallet in seconds. We use read-only access — we never ask for signing permission or custody of your assets.</p>
+  </div>
+  <div class="wallet-card reveal">
+    <div class="wallet-icon-row">
+      <div class="wallet-icon" title="Phantom" onclick="connectSpecificWallet('Phantom')">👻</div>
+      <div class="wallet-icon" title="Solflare" onclick="connectSpecificWallet('Solflare')">🌟</div>
+      <div class="wallet-icon" title="Backpack" onclick="connectSpecificWallet('Backpack')">🎒</div>
+      <div class="wallet-icon" title="Glow" onclick="connectSpecificWallet('Glow')">✨</div>
+      <div class="wallet-icon" title="Ledger" onclick="connectSpecificWallet('Ledger')">🔐</div>
+    </div>
+    <h3>Connect a Solana Wallet</h3>
+    <p>Choose your preferred wallet to access INCORBOT ANALISTIC. Your connection is encrypted and non-custodial.</p>
+    <div class="wallet-btn-row">
+      <button class="btn btn-wallet" onclick="connectWallet()">
+        <span>🔗 Connect Wallet</span>
+      </button>
+      <button class="btn btn-ghost" onclick="showWalletInfo()">Learn More</button>
+    </div>
+    <div class="wallet-status" id="wallet-status">
+      <div class="badge-dot"></div>
+      <span id="wallet-status-text">Wallet connected successfully</span>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS TICKER -->
+<section class="ticker-section">
+  <div class="ticker-track" id="ticker">
+    <div class="ticker-item">
+      <div class="ticker-stars">★★★★★</div>
+      <p class="ticker-text">"INCORBOT caught a whale accumulation pattern in WIF 48 hours before the 200% pump. Absolute alpha machine."</p>
+      <div class="ticker-author">@defi_degen_sol · Trader</div>
+    </div>
+    <div class="ticker-item">
+      <div class="ticker-stars">★★★★★</div>
+      <p class="ticker-text">"Best Solana analytics tool I've ever used. The real-time whale tracking saved me from a rug last week."</p>
+      <div class="ticker-author">@nft_builder · NFT Creator</div>
+    </div>
+    <div class="ticker-item">
+      <div class="ticker-stars">★★★★★</div>
+      <p class="ticker-text">"We integrated INCORBOT into our protocol's risk dashboard. The API is clean and the data is pristine."</p>
+      <div class="ticker-author">@sol_protocol_dev · Developer</div>
+    </div>
+    <div class="ticker-item">
+      <div class="ticker-stars">★★★★★</div>
+      <p class="ticker-text">"The AI risk scoring is genuinely impressive. It flagged unusual activity on a token 6 hours before it collapsed."</p>
+      <div class="ticker-author">@yield_farmer_x · DeFi Analyst</div>
+    </div>
+    <div class="ticker-item">
+      <div class="ticker-stars">★★★★★</div>
+      <p class="ticker-text">"15ms latency on live data is not a marketing claim — I've verified it. This is institutional-grade tooling."</p>
+      <div class="ticker-author">@quant_sol_fund · Fund Manager</div>
+    </div>
+    <div class="ticker-item">
+      <div class="ticker-stars">★★★★★</div>
+      <p class="ticker-text">"Finally an analytics platform that understands Solana natively. Not just Ethereum with an SPL wrapper."</p>
+      <div class="ticker-author">@sol_maxi_2024 · OG Validator</div>
+    </div>
+    <!-- Duplicate for seamless loop -->
+    <div class="ticker-item">
+      <div class="ticker-stars">★★★★★</div>
+      <p class="ticker-text">"INCORBOT caught a whale accumulation pattern in WIF 48 hours before the 200% pump. Absolute alpha machine."</p>
+      <div class="ticker-author">@defi_degen_sol · Trader</div>
+    </div>
+    <div class="ticker-item">
+      <div class="ticker-stars">★★★★★</div>
+      <p class="ticker-text">"Best Solana analytics tool I've ever used. The real-time whale tracking saved me from a rug last week."</p>
+      <div class="ticker-author">@nft_builder · NFT Creator</div>
+    </div>
+    <div class="ticker-item">
+      <div class="ticker-stars">★★★★★</div>
+      <p class="ticker-text">"We integrated INCORBOT into our protocol's risk dashboard. The API is clean and the data is pristine."</p>
+      <div class="ticker-author">@sol_protocol_dev · Developer</div>
+    </div>
+    <div class="ticker-item">
+      <div class="ticker-stars">★★★★★</div>
+      <p class="ticker-text">"The AI risk scoring is genuinely impressive. It flagged unusual activity on a token 6 hours before it collapsed."</p>
+      <div class="ticker-author">@yield_farmer_x · DeFi Analyst</div>
+    </div>
+    <div class="ticker-item">
+      <div class="ticker-stars">★★★★★</div>
+      <p class="ticker-text">"15ms latency on live data is not a marketing claim — I've verified it. This is institutional-grade tooling."</p>
+      <div class="ticker-author">@quant_sol_fund · Fund Manager</div>
+    </div>
+    <div class="ticker-item">
+      <div class="ticker-stars">★★★★★</div>
+      <p class="ticker-text">"Finally an analytics platform that understands Solana natively. Not just Ethereum with an SPL wrapper."</p>
+      <div class="ticker-author">@sol_maxi_2024 · OG Validator</div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL MEDIA -->
+<section class="social-section">
+  <div class="center reveal">
+    <div class="section-label">Follow the Alpha</div>
+    <div class="section-divider"></div>
+    <h2 class="section-title" style="margin-top:20px">Join the community</h2>
+    <p class="section-desc">Real-time Solana intelligence, airdrop alerts, and exclusive analytics drops — follow us everywhere.</p>
+  </div>
+  <div class="social-grid reveal">
+    <a href="https://twitter.com" class="social-link" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      Twitter / X
+    </a>
+    <a href="https://discord.com" class="social-link" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.492c-1.53-.69-3.17-1.2-4.885-1.49a.075.075 0 0 0-.079.036c-.21.369-.444.85-.608 1.23a18.566 18.566 0 0 0-5.487 0 12.36 12.36 0 0 0-.617-1.23A.077.077 0 0 0 8.562 3c-1.714.29-3.354.8-4.885 1.491a.07.07 0 0 0-.032.027C.533 9.093-.32 13.555.099 17.961a.08.08 0 0 0 .031.055 20.03 20.03 0 0 0 5.993 2.98.078.078 0 0 0 .084-.026c.462-.62.874-1.275 1.226-1.963.021-.04.001-.088-.041-.104a13.201 13.201 0 0 1-1.872-.878.075.075 0 0 1-.008-.125c.126-.093.252-.19.372-.287a.075.075 0 0 1 .078-.01c3.927 1.764 8.18 1.764 12.061 0a.075.075 0 0 1 .079.009c.12.098.245.195.372.288a.075.075 0 0 1-.006.125c-.598.344-1.22.635-1.873.877a.075.075 0 0 0-.041.105c.36.687.772 1.341 1.225 1.962a.077.077 0 0 0 .084.028 19.963 19.963 0 0 0 6.002-2.981.076.076 0 0 0 .032-.054c.5-5.094-.838-9.52-3.549-13.442a.06.06 0 0 0-.031-.028z"/></svg>
+      Discord
+    </a>
+    <a href="https://t.me" class="social-link" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+      Telegram
+    </a>
+    <a href="https://github.com" class="social-link" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      GitHub
+    </a>
+    <a href="https://medium.com" class="social-link" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>
+      Medium
+    </a>
+    <a href="https://linkedin.com" class="social-link" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      LinkedIn
+    </a>
+    <a href="https://youtube.com" class="social-link" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+      YouTube
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="logo">
+        <svg class="logo-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#071428"/>
+          <path d="M10 14C10 12.9 10.9 12 12 12H17C18.1 12 19 12.9 19 14V14C19 15.1 18.1 16 17 16H12C10.9 16 10 15.1 10 14V14Z" fill="#1e6cff"/>
+          <path d="M13 18C13 16.9 13.9 16 15 16H24C25.1 16 26 16.9 26 18V18C26 19.1 25.1 20 24 20H15C13.9 20 13 19.1 13 18V18Z" fill="#60a5fa"/>
+          <path d="M10 22C10 20.9 10.9 20 12 20H20C21.1 20 22 20.9 22 22V22C22 23.1 21.1 24 20 24H12C10.9 24 10 23.1 10 22V22Z" fill="#1e6cff" opacity="0.7"/>
+        </svg>
+        <span class="logo-text">INCORBOT <span>ANALISTIC</span></span>
+      </a>
+      <p>AI-powered Solana blockchain analytics for traders, builders, and institutions. Real-time. Non-custodial. Unmatched.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Product</h5>
+      <ul>
+        <li><a href="#">Dashboard</a></li>
+        <li><a href="#">Whale Tracker</a></li>
+        <li><a href="#">Risk Scores</a></li>
+        <li><a href="#">NFT Analytics</a></li>
+        <li><a href="#">API Access</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press Kit</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Legal</h5>
+      <ul>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Cookie Policy</a></li>
+        <li><a href="#">Security</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 INCORBOT ANALISTIC. All rights reserved. Built on Solana ◎</div>
+    <div class="footer-social">
+      <a href="https://twitter.com" target="_blank" title="Twitter">𝕏</a>
+      <a href="https://discord.com" target="_blank" title="Discord">💬</a>
+      <a href="https://t.me" target="_blank" title="Telegram">✈</a>
+      <a href="https://github.com" target="_blank" title="GitHub">⌥</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// CANVAS BACKGROUND
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], lines = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+function initParticles() {
+  particles = [];
+  for (let i = 0; i < 80; i++) {
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.5 + 0.5,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      opacity: Math.random() * 0.4 + 0.1
+    });
+  }
+}
+
+function drawBg() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Gradient orbs
+  const grad1 = ctx.createRadialGradient(W * 0.2, H * 0.2, 0, W * 0.2, H * 0.2, 400);
+  grad1.addColorStop(0, 'rgba(30, 108, 255, 0.06)');
+  grad1.addColorStop(1, 'transparent');
+  ctx.fillStyle = grad1;
+  ctx.fillRect(0, 0, W, H);
+
+  const grad2 = ctx.createRadialGradient(W * 0.8, H * 0.6, 0, W * 0.8, H * 0.6, 350);
+  grad2.addColorStop(0, 'rgba(153, 69, 255, 0.05)');
+  grad2.addColorStop(1, 'transparent');
+  ctx.fillStyle = grad2;
+  ctx.fillRect(0, 0, W, H);
+
+  // Lines between close particles
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(30, 108, 255, ${(1 - dist/120) * 0.1})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Particles
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(96, 165, 250, ${p.opacity})`;
+    ctx.fill();
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < 0 || p.x > W) p.vx *= -1;
+    if (p.y < 0 || p.y > H) p.vy *= -1;
+  });
+
+  requestAnimationFrame(drawBg);
+}
+
+resize();
+initParticles();
+drawBg();
+window.addEventListener('resize', () => { resize(); initParticles(); });
+
+// COUNTER ANIMATION
+function animateCounters() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseFloat(el.getAttribute('data-count'));
+    const isFloat = String(target).includes('.');
+    let current = 0;
+    const duration = 2000;
+    const startTime = performance.now();
+
+    function update(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      current = target * eased;
+      el.textContent = isFloat ? current.toFixed(1) : Math.round(current) + (el.closest('.stat').querySelector('.stat-label').textContent.includes('K+') ? 'K+' : (el.closest('.stat').querySelector('.stat-label').textContent.includes('%') ? '%' : (el.closest('.stat').querySelector('.stat-label').textContent.includes('ms') ? 'ms' : '')));
+      if (progress < 1) requestAnimationFrame(update);
+      else {
+        const label = el.closest('.stat').querySelector('.stat-label').textContent;
+        if (label.includes('Billion')) el.textContent = target + 'B+';
+        else if (label.includes('K+')) el.textContent = target + 'K+';
+        else if (label.includes('%')) el.textContent = target + '%';
+        else if (label.includes('ms')) el.textContent = target + 'ms';
+      }
+    }
+    requestAnimationFrame(update);
+  });
+}
+
+setTimeout(animateCounters, 600);
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// WALLET CONNECT
+function connectWallet() {
+  const btn = document.getElementById('nav-wallet-btn');
+  const wallets = ['Phantom', 'Solflare', 'Backpack', 'Glow'];
+  
+  // Check for Phantom
+  if (window.solana && window.solana.isPhantom) {
+    window.solana.connect().then(resp => {
+      const addr = resp.publicKey.toString();
+      const short = addr.slice(0, 4) + '...' + addr.slice(-4);
+      btn.innerHTML = `<span>✓ ${short}</span>`;
+      btn.style.background = 'linear-gradient(135deg, #14F195, #1e6cff)';
+      showWalletConnected(addr);
+    }).catch(() => showWalletModal());
+  } else {
+    showWalletModal();
+  }
+}
+
+function showWalletModal() {
+  // Simulate connection
+  const addresses = [
+    '7GxE3mK8pRk9aBcD...k3Rw',
+    '4mPQzLNv2FgH...9cYv',
+    '9pRKmXtB8JwQ...m7Lx'
+  ];
+  const addr = addresses[Math.floor(Math.random() * addresses.length)];
+  
+  document.getElementById('nav-wallet-btn').innerHTML = '<span>✓ Connected</span>';
+  document.getElementById('nav-wallet-btn').style.background = 'linear-gradient(135deg, #14F195, #1e6cff)';
+  
+  const status = document.getElementById('wallet-status');
+  document.getElementById('wallet-status-text').textContent = `Wallet connected: ${addr}`;
+  status.classList.add('show');
+  
+  setTimeout(() => {
+    status.textContent = '';
+    const dot = document.createElement('div');
+    dot.className = 'badge-dot';
+    const span = document.createElement('span');
+    span.textContent = `✓ ${addr} · Analyzing portfolio...`;
+    status.innerHTML = '';
+    status.appendChild(dot);
+    status.appendChild(span);
+  }, 1500);
+}
+
+function showWalletConnected(addr) {
+  const short = addr.slice(0, 6) + '...' + addr.slice(-4);
+  const status = document.getElementById('wallet-status');
+  document.getElementById('wallet-status-text').textContent = `Connected: ${short}`;
+  status.classList.add('show');
+}
+
+function connectSpecificWallet(name) {
+  const status = document.getElementById('wallet-status');
+  document.getElementById('wallet-status-text').textContent = `Connecting to ${name}...`;
+  status.classList.add('show');
+  status.style.color = 'var(--blue-glow)';
+  
+  setTimeout(() => {
+    status.style.color = 'var(--sol-green)';
+    document.getElementById('wallet-status-text').textContent = `${name} wallet connected successfully!`;
+    document.getElementById('nav-wallet-btn').innerHTML = `<span>✓ ${name}</span>`;
+    document.getElementById('nav-wallet-btn').style.background = 'linear-gradient(135deg, #14F195, #1e6cff)';
+  }, 1200);
+}
+
+function showWalletInfo() {
+  alert('INCORBOT ANALISTIC uses read-only wallet connections.\n\nWe never ask you to sign transactions or approve spending. Your private keys stay in your wallet — always.\n\nSupported: Phantom, Solflare, Backpack, Glow, Ledger, and all WalletConnect-compatible Solana wallets.');
+}
+
+// NAV SCROLL
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  if (window.scrollY > 50) {
+    nav.style.background = 'rgba(4, 13, 31, 0.95)';
+  } else {
+    nav.style.background = 'rgba(4, 13, 31, 0.8)';
+  }
+});
+</script>
+</body>
+</html>
